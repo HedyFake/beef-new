@@ -21,21 +21,21 @@ class BeefTest
     session = Capybara::Session.new(:selenium_headless) if session.nil?
     session.visit(ATTACK_URL)
     
-    session.has_content?('Authentication', wait: 10)
+    session.has_content?('Sign-in', wait: 10)
 
     # enter the credentials
     session.execute_script("document.getElementById('pass').value = '#{CGI.escapeHTML(BEEF_PASSWD)}'\;")
     session.execute_script("document.getElementById('user').value = '#{CGI.escapeHTML(BEEF_USER)}'\;")
 
     # due to using JS there seems to be a race condition - this is a workaround
-    session.has_content?('beef', wait: PAGE_LOAD_TIMEOUT)
+    session.has_content?('Security77', wait: PAGE_LOAD_TIMEOUT)
 
     # click the login button
     login_script = <<-JAVASCRIPT
       var loginButton;
       var buttons = document.getElementsByTagName('button');
       for (var i = 0; i < buttons.length; i++) {
-        if (buttons[i].textContent === 'Login') {
+        if (buttons[i].textContent === 'Authenticate') {
           loginButton = buttons[i];
           break;
         }
@@ -53,7 +53,7 @@ class BeefTest
 
   def self.logout(session)
     session.click_on('Logout')
-    session.has_content?('Authentication', wait: PAGE_LOAD_TIMEOUT)
+    session.has_content?('Sign-in', wait: PAGE_LOAD_TIMEOUT)
 
     session
   end

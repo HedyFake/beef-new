@@ -1,36 +1,58 @@
 <!--
-    Copyright (c) 2006-2026 Wade Alcorn - wade@bindshell.net
-    Browser Exploitation Framework (BeEF) - https://beefproject.com
+    Security77 No Escape - Web Browser Penetration Testing Console
+    Authentication screen (modernized).
+    Originally based on the Browser Exploitation Framework admin UI.
     See the file 'doc/COPYING' for copying permission
 -->
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-	<title>BeEF Authentication</title>
-	
-	<%= script_tag 'ext-base.js' %>
-	<%= script_tag 'ext-all.js' %>
-    <%= script_tag_min 'web_ui_auth.js' %>
-	
-	<%= stylesheet_tag 'ext-all.css' %>
-	
-	<style>
-		#centered {
-            width:350px;
-            height:300px;
-            top:50%;
-            left:50%;
-            position:absolute;
-            margin-top:-250px;
-            margin-left:-175px;
-		}
-        #beef-logo {
-            margin:0 0 20px 75px;
-        }
-	</style>
-	
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Security77 No Escape &mdash; Sign in</title>
+	<%= stylesheet_tag 's77.css' %>
 </head>
-
 <body>
-	<div id="centered"><img id="beef-logo" src="<%= base_path %>/media/images/beef.png" alt="BeEF - The Browser Exploitation Framework" /></div>
+	<div class="login-wrap">
+		<form class="login-card" id="login-form" autocomplete="off">
+			<div class="brand">
+				<span class="logo">
+					<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/>
+						<path d="M9 12l2 2 4-4"/>
+					</svg>
+				</span>
+				<span class="name"><b>Security77</b><span>No Escape</span></span>
+			</div>
+
+			<div class="login-title">Operator Sign-in</div>
+			<div class="login-sub">Web Browser Penetration Testing Console</div>
+
+			<div class="login-error" id="login-error">Invalid username or password.</div>
+
+			<div class="field">
+				<label for="user">Username</label>
+				<div class="ctrl">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>
+					<input type="text" id="user" name="username-cfrm" autocomplete="username" autofocus/>
+				</div>
+			</div>
+
+			<div class="field">
+				<label for="pass">Password</label>
+				<div class="ctrl">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+					<input type="password" id="pass" name="password-cfrm" autocomplete="current-password"/>
+				</div>
+			</div>
+
+			<button type="submit" class="btn btn-primary btn-block" id="login-btn">Authenticate</button>
+
+			<div class="login-foot">Authorized penetration testing use only.</div>
+		</form>
+	</div>
+
+	<script>window.S77_BASE = "<%= base_path %>";</script>
+	<%= script_tag 's77/login.js' %>
 </body>
 </html>

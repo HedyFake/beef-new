@@ -1,34 +1,65 @@
 <!--
-    Copyright (c) 2006-2026 Wade Alcorn - wade@bindshell.net
-    Browser Exploitation Framework (BeEF) - https://beefproject.com
+    Security77 No Escape - Web Browser Penetration Testing Console
+    Control Panel (modern single-page UI).
+    Originally based on the Browser Exploitation Framework admin UI.
     See the file 'doc/COPYING' for copying permission
 -->
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-	<title>BeEF Control Panel</title>
-
-	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-
-	<%= script_tag 'ext-base.js' %>
-	<%= script_tag 'ext-all.js' %>
-	<%= script_tag_min 'web_ui_all.js' %>
-	<%= script_tag 'vis.js/vis.min.js' %>
-	<%= stylesheet_tag 'ext-all.css' %>
-	<%= stylesheet_tag 'base.css' %>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Security77 No Escape &mdash; Control Panel</title>
+	<%= stylesheet_tag 's77.css' %>
 </head>
-
 <body>
 	<%= nonce_tag %>
-	<div id="header">
-		<div class="left-menu" id="header-right">
-		</div>
-		<div class="right-menu">
-			<img src="<%= base_path %>/media/images/favicon.png" />
-			BeEF <%= BeEF::Core::Configuration.instance.get('beef.version') %> | 
-			<a id='do-logout-menu' href='#'>Logout</a>
-		</div>
-	</div>
-</body>
 
+	<div class="app">
+		<!-- ===== Top bar ===== -->
+		<header class="topbar">
+			<div class="brand">
+				<span class="logo">
+					<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z"/>
+						<path d="M9 12l2 2 4-4"/>
+					</svg>
+				</span>
+				<span class="name"><b>Security77</b><span>No Escape</span></span>
+			</div>
+			<div class="spacer"></div>
+			<div class="counts">
+				<span class="pill"><span class="dot on"></span><span id="count-online">0</span> online</span>
+				<span class="pill"><span class="dot off"></span><span id="count-offline">0</span> offline</span>
+			</div>
+			<span class="ver">v<%= BeEF::Core::Configuration.instance.get('beef.version') %></span>
+			<button class="btn btn-ghost btn-sm" id="logout-btn">Logout</button>
+		</header>
+
+		<!-- ===== Sidebar: hooked browsers ===== -->
+		<aside class="sidebar">
+			<div class="side-head"><h3>Hooked Browsers</h3><button class="btn btn-ghost btn-sm" id="refresh-btn" title="Refresh">&#x21bb;</button></div>
+			<div class="side-search">
+				<input type="text" id="hb-filter" placeholder="Filter by IP, OS, browser…"/>
+			</div>
+			<div class="hb-list" id="hb-list">
+				<div class="empty-hint">Waiting for hooked browsers…</div>
+			</div>
+		</aside>
+
+		<!-- ===== Main ===== -->
+		<main class="main">
+			<nav class="tabs" id="tabs"></nav>
+			<section class="view" id="view"></section>
+		</main>
+	</div>
+
+	<div class="toast-wrap" id="toasts"></div>
+
+	<script>
+		window.S77_BASE = "<%= base_path %>";
+		window.S77_VERSION = "<%= BeEF::Core::Configuration.instance.get('beef.version') %>";
+	</script>
+	<%= script_tag 's77/app.js' %>
+</body>
 </html>

@@ -18,15 +18,19 @@ RSpec.describe BeEF::Core::Console::Banners do
     it 'calls print_info with version from config' do
       allow(config).to receive(:get).with('beef.version').and_return('1.0.0')
       described_class.print_welcome_msg
-      expect(described_class).to have_received(:print_info).with('Browser Exploitation Framework (BeEF) 1.0.0')
+      expect(described_class).to have_received(:print_info).with('Security77 No Escape 1.0.0')
     end
 
-    it 'calls print_more with project links' do
+    it 'calls print_info with the product tagline' do
       allow(config).to receive(:get).with('beef.version').and_return('1.0.0')
       described_class.print_welcome_msg
-      expect(described_class).to have_received(:print_more).with(a_string_including('@beefproject'))
-      expect(described_class).to have_received(:print_more).with(a_string_including('beefproject.com'))
-      expect(described_class).to have_received(:print_more).with(a_string_including('github.com/beefproject'))
+      expect(described_class).to have_received(:print_info).with('Web Browser Penetration Testing Console')
+    end
+
+    it 'calls print_more with the authorized-use scope notice' do
+      allow(config).to receive(:get).with('beef.version').and_return('1.0.0')
+      described_class.print_welcome_msg
+      expect(described_class).to have_received(:print_more).with(a_string_including('Authorized penetration testing'))
     end
 
     it 'calls print_info with project creator' do

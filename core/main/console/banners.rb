@@ -29,13 +29,11 @@ module BeEF
           def print_welcome_msg
             config = BeEF::Core::Configuration.instance
             version = config.get('beef.version')
-            print_info "Browser Exploitation Framework (BeEF) #{version}"
-            data = "Twit: @beefproject\n"
-            data += "Site: https://beefproject.com\n"
-            # data += "Blog: http://blog.beefproject.com\n"
-            data += "Wiki: https://github.com/beefproject/beef/wiki\n"
+            print_info "Security77 No Escape #{version}"
+            print_info 'Web Browser Penetration Testing Console'
+            data = "Scope: Authorized penetration testing only\n"
             print_more data
-            print_info 'Project Creator: ' + 'Wade Alcorn'.red + ' (@WadeAlcorn)'
+            print_info 'Built on the open-source Browser Exploitation Framework (BeEF) by ' + 'Wade Alcorn'.red + ' (@WadeAlcorn)'
           end
 
           #

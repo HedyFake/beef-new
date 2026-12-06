@@ -3,7 +3,7 @@
 # Browser Exploitation Framework (BeEF) - https://beefproject.com
 # See the file 'doc/COPYING' for copying permission
 #
-# BeEF Configuration file
+# Security77 No Escape - configuration file (built on BeEF)
 
 beef:
     version: '0.6.0.0'
@@ -14,7 +14,7 @@ beef:
     # Used for generating secure tokens
     crypto_default_value_length: 80
 
-    # Credentials to authenticate in BeEF.
+    # Credentials to authenticate in Security77 No Escape.
     # Used by both the RESTful API and the Admin interface
     credentials:
         user:   "beef"

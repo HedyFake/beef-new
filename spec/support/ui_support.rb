@@ -3,6 +3,14 @@
 # Browser Exploitation Framework (BeEF) - https://beefproject.com
 # See the file 'doc/COPYING' for copying permission
 #
+# Capybara/Selenium helpers for driving the Security77 No Escape control panel.
+# NOTE: the modern single-page UI replaces the former ExtJS tree. These helpers
+# target the new DOM:
+#   * hooked browsers : .hb-item   (contain the IP/OS text)
+#   * tabs            : .tab       (Getting Started / Details / Logs / Commands)
+#   * module groups   : .cat       (header .cat-h, toggled open/closed)
+#   * module leaves   : .mod-item  (contain the module name)
+#
 require 'rspec'
 require 'rest-client'
 require 'spec/support/constants.rb'
@@ -17,7 +25,6 @@ def start_beef_and_hook_browser()
 
         expect(hooked_browser).not_to be_nil
         expect(hooked_browser).to be_a(Capybara::Session)
-        expect(hooked_browser).to have_content('BeEF', wait: PAGE_LOAD_TIMEOUT)
 
         expect(beef_session).not_to be_nil
         expect(beef_session).to be_a(Capybara::Session)
@@ -25,8 +32,7 @@ def start_beef_and_hook_browser()
 
         navigate_to_hooked_browser(beef_session)
 
-        expect(beef_session).to have_content('Commands', wait: PAGE_LOAD_TIMEOUT)
-        beef_session.click_on('Commands')
+        open_commands_tab(beef_session)
 
         return pid, beef_session, hooked_browser
     rescue => e
@@ -42,81 +48,76 @@ def stop_beef_and_unhook_browser(pid, beef_session, hooked_browser)
     hooked_browser.driver.browser.close if hooked_browser
 end
 
+# Open one of the main tabs (Getting Started / Details / Logs / Commands).
+def click_tab(session, tab_name)
+    expect(session).to have_css('.tab', text: tab_name, wait: PAGE_LOAD_TIMEOUT)
+    session.all('.tab').find { |t| t.text.strip.start_with?(tab_name) }.click
+end
+
+def open_commands_tab(session)
+    click_tab(session, 'Commands')
+    expect(session).to have_css('.cmd-layout', wait: PAGE_LOAD_TIMEOUT)
+end
+
 def navigate_to_hooked_browser(session, hooked_browser_text = nil)
     expect(session).to have_content('Hooked Browsers', wait: PAGE_LOAD_TIMEOUT)
 
     hooked_browser_text = '127.0.0.1' if hooked_browser_text.nil?
     expect(session).to have_content(hooked_browser_text, wait: BROWSER_HOOKING_TIMEOUT)
 
-    # click on the hooked browser in the leaf
-    session.all('a', text: hooked_browser_text)[1].click
-    expect(session).to have_content('Commands', wait: PAGE_LOAD_TIMEOUT)
+    # click the hooked-browser row in the sidebar
+    session.find('.hb-item', text: hooked_browser_text, match: :first, wait: PAGE_LOAD_TIMEOUT).click
+
+    # once selected, the per-browser tabs (incl. Commands) become available
+    expect(session).to have_css('.tab', text: 'Commands', wait: PAGE_LOAD_TIMEOUT)
+end
+
+# Top-level group label for a module category (array categories are grouped by
+# their first element in the new UI; deeper levels show as a sub-label).
+def top_category(category)
+    category.is_a?(Array) ? category.first : category
+end
+
+def find_category(session, category_name)
+    session.all('.cat', wait: PAGE_LOAD_TIMEOUT).find do |cat|
+        header = cat.first('.cat-h')
+        header && header.text.strip.start_with?(category_name)
+    end
+end
+
+def expand_category(session, category_name)
+    cat = find_category(session, category_name)
+    expect(cat).not_to be_nil
+    cat.first('.cat-h').click unless cat[:class].to_s.include?('open')
 end
 
 def navigate_to_category(session, category_name = nil)
     expect(category_name).not_to be_nil
     expect(category_name).to be_a(String)
-
-    navigate_to_hooked_browser unless session.has_content?('Current Browser')
-
-    # ensure the command module tree is visible
-    session.click_on('Commands')
+    open_commands_tab(session) unless session.has_css?('.cmd-layout')
     expect(session).to have_content(category_name, wait: PAGE_LOAD_TIMEOUT)
-
-    session.first(:link_or_button, category_name + " ").click
+    expand_category(session, category_name)
 end
 
 def expand_category_tree(session, category, module_name = nil)
-    if category.is_a?(Array)
-        category.each do |category_name|
-            # find the category element and scroll to it
-            session.all('div', text: category_name).each do |element|
-                begin
-                    element_text = element.text
-                    next unless element_text.start_with?(category_name)
-                    match_data = element_text.match(/\A([\w\s]+)\s\((\d+)\)\z/)
-                    next unless match_data
-                
-                    # scroll to the element
-                    session.scroll_to(element)
-                rescue Selenium::WebDriver::Error::StaleElementReferenceError => e
-
-                    puts "StaleElementReferenceError: #{element_text}"
-                    puts e.message
-                    next
-                end
-            end
-
-            expect(session).to have_content(category_name, wait: PAGE_LOAD_TIMEOUT)
-            navigate_to_category(session, category_name) unless session.has_content?(module_name)
-        end
-    else
-        navigate_to_category(session, category) unless session.has_content?(module_name)
-        expect(session).to have_content(category, wait: PAGE_LOAD_TIMEOUT)
-    end
-    expect(session).to have_content(module_name, wait: PAGE_LOAD_TIMEOUT)
+    open_commands_tab(session) unless session.has_css?('.cmd-layout')
+    expand_category(session, top_category(category))
+    expect(session).to have_content(module_name, wait: PAGE_LOAD_TIMEOUT) unless module_name.nil?
 end
-        
+
 def collapse_category_tree(session, category)
-    if category.is_a?(Array)
-        category.reverse.each do |category_name|
-            # Collapse the sub-folder
-            session.scroll_to(category_name)
-            session.first(:link_or_button, category_name + " ").click
-        end 
-    else
-        session.scroll_to(category)
-        session.first(:link_or_button, category + " ").click
-    end
+    cat = find_category(session, top_category(category))
+    return if cat.nil?
+    cat.first('.cat-h').click if cat[:class].to_s.include?('open')
 end
 
 def click_on_module(session, category, module_name)
-    # expand the category tree to make the module visible
+    # expand the owning category so the module leaf is visible
     expand_category_tree(session, category, module_name)
-    
-    # click on the module in the expanded tree
-    session.scroll_to(module_name)
-    expect(session).to have_content(module_name, wait: PAGE_LOAD_TIMEOUT)
-    modules = session.all(:link_or_button, module_name)
-    modules[0].click
+
+    # click the module leaf by name
+    expect(session).to have_css('.mod-item', text: module_name, wait: PAGE_LOAD_TIMEOUT)
+    leaf = session.all('.mod-item').find { |m| m.text.strip.start_with?(module_name) }
+    expect(leaf).not_to be_nil
+    leaf.click
 end

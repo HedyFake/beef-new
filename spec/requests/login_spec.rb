@@ -22,8 +22,8 @@ RSpec.describe 'Beef Login', run_on_long_tests: true  do
   it 'logs in successfully' do
     session.visit(ATTACK_URL)
 
-    expect(session.has_content?('Authentication', wait: 10))
-    expect(session.has_no_content?('Hooked Browsers', wait: 10))
+    expect(session).to have_content('Sign-in', wait: 10)
+    expect(session).to have_no_content('Hooked Browsers', wait: 10)
 
     if session.has_field?('user', visible: true)
       session.fill_in 'user', with: BEEF_USER
@@ -33,12 +33,12 @@ RSpec.describe 'Beef Login', run_on_long_tests: true  do
       session.fill_in 'pass', with: BEEF_PASSWD
     end
 
-    if session.has_button?('Login', visible: true)
-      session.click_button('Login')
+    if session.has_button?('Authenticate', visible: true)
+      session.click_button('Authenticate')
     end
 
-    expect(session.has_no_content?('Authentication', wait: 10))
-    expect(session.has_content?('Hooked Browsers', wait: 10))
+    expect(session).to have_no_content('Sign-in', wait: 10)
+    expect(session).to have_content('Hooked Browsers', wait: 10)
   end
 
   it 'logs out successfully' do
@@ -48,11 +48,10 @@ RSpec.describe 'Beef Login', run_on_long_tests: true  do
     expect(session.has_content?('Hooked Browsers', wait: 10))
     expect(session.has_content?('Logout', wait: 10))
 
-    session.click_link('Logout')
+    session.click_on('Logout')
 
-    expect(session.has_no_content?('Hooked Browsers', wait: 10))
-    expect(session.has_content?('Logout', wait: 10))
-    expect(session.has_content?('BeEF Authentication', wait: 10))
+    expect(session).to have_no_content('Hooked Browsers', wait: 10)
+    expect(session).to have_content('Security77', wait: 10)
   end
 
   it 'displays logs tab' do
@@ -69,7 +68,6 @@ RSpec.describe 'Beef Login', run_on_long_tests: true  do
     expect(session).to have_content('Type', wait: 10)
     expect(session).to have_content('Event', wait: 10)
     expect(session).to have_content('Date', wait: 10)
-    expect(session).to have_content('Page', wait: 10)
     expect(session).to have_content('User with ip 127.0.0.1 has successfully authenticated in the application', wait: 10)
   end
 

@@ -6,31 +6,23 @@
 
 ===============================================================================
 
-What is BeEF?
--------------
+What is Security77 No Escape?
+-----------------------------
 
-__BeEF__ is short for __The Browser Exploitation Framework__. It is a penetration testing tool that focuses on the web browser.
+__Security77 No Escape__ is a web-browser penetration-testing console. It is a penetration testing tool that focuses on the web browser.
 
-Amid growing concerns about web-borne attacks against clients, including mobile clients, BeEF allows the professional penetration tester to assess the actual security posture of a target environment by using client-side attack vectors. Unlike other security frameworks, BeEF looks past the hardened network perimeter and client system, and examines exploitability within the context of the one open door: the web browser. BeEF will hook one or more web browsers and use them as beachheads for launching directed command modules and further attacks against the system from within the browser context.
+Amid growing concerns about web-borne attacks against clients, including mobile clients, Security77 No Escape allows the professional penetration tester to assess the actual security posture of a target environment by using client-side attack vectors. Unlike other security frameworks, it looks past the hardened network perimeter and client system, and examines exploitability within the context of the one open door: the web browser. Security77 No Escape will hook one or more web browsers and use them as beachheads for launching directed command modules and further attacks against the system from within the browser context.
 
+Its capabilities span browser & host reconnaissance, social engineering, persistence, network/intranet discovery, and exploitation & credential harvesting — all driven from a modern, dark-themed single-page control panel.
 
-Get Involved
-------------
+> __Authorized use only.__ Use this tool exclusively against systems you own or are explicitly, in writing, permitted to test.
 
-You can get in touch with the BeEF team. Just check out the following:
+Credits & Lineage
+------------------
 
+Security77 No Escape is a rebranded, UI-modernized build of the open-source __Browser Exploitation Framework (BeEF)__, originally created by __Wade Alcorn__ and the BeEF project contributors. All original copyright and licensing (see `doc/COPYING`) are retained.
 
-__Please, send us pull requests!__
-
-__Web:__ https://beefproject.com/
-
-__Bugs:__ https://github.com/beefproject/beef/issues
-
-__Security Bugs:__ security@beefproject.com
-
-__Twitter:__ [@beefproject](https://twitter.com/beefproject)
-
-__Discord:__ https://discord.gg/25wT2P8pwx
+__Upstream project:__ https://beefproject.com/
 
 Requirements
 ------------
@@ -55,7 +47,7 @@ $ ./install
 
 For full installation details, please refer to [INSTALL.txt](https://github.com/beefproject/beef/blob/master/INSTALL.txt) or the [Installation](https://github.com/beefproject/beef/wiki/Installation) page on the wiki.
 
-Upon successful installation, be sure to read the [Configuration](https://github.com/beefproject/beef/wiki/Configuration) page on the wiki for important details on configuring and securing BeEF.
+Upon successful installation, be sure to read the [Configuration](https://github.com/beefproject/beef/wiki/Configuration) page on the wiki for important details on configuring and securing Security77 No Escape.
 
 
 Documentation
